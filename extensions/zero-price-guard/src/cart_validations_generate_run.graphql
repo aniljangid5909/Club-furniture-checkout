@@ -1,0 +1,24 @@
+query CartValidationsGenerateRunInput {
+  buyerJourney {
+    step
+  }
+  cart {
+    cost {
+      totalAmount {
+        amount
+      }
+    }
+    lines {
+      id
+      quantity
+      cost {
+        amountPerQuantity {
+          amount
+        }
+      }
+      boldBuilderId: attribute(key: "_boldBuilderId") {
+        value
+      }
+    }
+  }
+}
