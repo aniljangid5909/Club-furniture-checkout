@@ -25,9 +25,64 @@ const POPUP_ALT =
 const ALT =
   "Try it in your own home for 30 days. Like it? Keep it and enjoy! Don't like it? Return it for free. Mistake-free ordering.";
 
+// $0 order protection (Anil, 5 Dec 2026): bots open checkout with $0 collection parents.
+// When checkout has a $0 line, empty the WHOLE cart so nothing can be ordered, and show a
+// "Continue shopping" link to the homepage. Same rule as the zero-price-guard validation function:
+// a $0 Bold upgrade line (_boldBuilderId) is fine when the cart also has a priced, non-Bold product.
+// The validation function stays the server-side block; this is the visible "freeze" on top.
+const ZERO_MSG = "This item can't be ordered online. Please call us or choose a product from the collection.";
+
+type Line = (typeof shopify.lines.value)[number];
+
+let clearing = false;
+let clearedOnce = false;
+
+function isBold(line: Line) {
+  return line.attributes.some((a) => a.key === '_boldBuilderId' && !!a.value);
+}
+
+function hasZeroLine(lines: Line[]) {
+  const pricedMain = lines.some((l) => !isBold(l) && l.cost.totalAmount.amount > 0);
+  return lines.some((l) => l.cost.totalAmount.amount <= 0 && !(isBold(l) && pricedMain));
+}
+
+async function clearCart() {
+  if (clearing) return;
+  clearing = true;
+  try {
+    if (!shopify.instructions.value.lines.canRemoveCartLine) return;
+    // Line ids change after every cart change, so always remove the first current line.
+    for (let i = 0; i < 50 && shopify.lines.value.length; i++) {
+      const line = shopify.lines.value[0];
+      const res = await shopify.applyCartLinesChange({type: 'removeCartLine', id: line.id, quantity: line.quantity});
+      if (res.type === 'error') break;
+    }
+  } finally {
+    clearing = false;
+  }
+}
+
+function ZeroPriceNotice() {
+  const lines = shopify.lines.value;
+  if (hasZeroLine(lines)) {
+    clearedOnce = true;
+    clearCart();
+  }
+  if (!clearedOnce) return null;
+  return (
+    <s-banner tone="critical" heading="Your cart has been cleared">
+      <s-stack gap="small-200">
+        <s-text>{ZERO_MSG}</s-text>
+        <s-link href={shopify.shop.storefrontUrl || '/'}>Continue shopping</s-link>
+      </s-stack>
+    </s-banner>
+  );
+}
+
 function HeaderBanner() {
   return (
     <s-stack>
+      <ZeroPriceNotice />
       <s-clickable
         command="--show"
         commandFor="guarantee-modal"
