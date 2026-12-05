@@ -37,18 +37,7 @@
       }
     },
     "output": {
-      "operations": [
-        {
-          "validationAdd": {
-            "errors": [
-              {
-                "message": "This item can't be ordered online. Please call us or choose a product from the collection.",
-                "target": "$.cart"
-              }
-            ]
-          }
-        }
-      ]
+      "operations": []
     }
   }
 }

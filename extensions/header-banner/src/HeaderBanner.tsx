@@ -26,9 +26,8 @@ const ALT =
   "Try it in your own home for 30 days. Like it? Keep it and enjoy! Don't like it? Return it for free. Mistake-free ordering.";
 
 // $0 order protection (Anil, 5 Dec 2026): bots open checkout with $0 collection parents.
-// When checkout has a $0 line, empty the WHOLE cart so nothing can be ordered, and show a
-// "Continue shopping" link to the homepage. Same rule as the zero-price-guard validation function:
-// a $0 Bold upgrade line (_boldBuilderId) is fine when the cart also has a priced, non-Bold product.
+// When checkout has only $0 lines (no priced product), empty the cart so nothing can be ordered,
+// and show a "Continue shopping" link. Same rule as the zero-price-guard validation function.
 // The validation function stays the server-side block; this is the visible "freeze" on top.
 const ZERO_MSG = "This item can't be ordered online. Please call us or choose a product from the collection.";
 
@@ -37,13 +36,10 @@ type Line = (typeof shopify.lines.value)[number];
 let clearing = false;
 let clearedOnce = false;
 
-function isBold(line: Line) {
-  return line.attributes.some((a) => a.key === '_boldBuilderId' && !!a.value);
-}
-
+// Anil (5 Dec 2026): a $0 line next to a priced product is fine (also covers Bold upgrades).
+// Empty the cart only when it has NO priced line at all.
 function hasZeroLine(lines: Line[]) {
-  const pricedMain = lines.some((l) => !isBold(l) && l.cost.totalAmount.amount > 0);
-  return lines.some((l) => l.cost.totalAmount.amount <= 0 && !(isBold(l) && pricedMain));
+  return lines.length > 0 && !lines.some((l) => l.cost.totalAmount.amount > 0);
 }
 
 async function clearCart() {
