@@ -25,9 +25,50 @@ const POPUP_ALT =
 const ALT =
   "Try it in your own home for 30 days. Like it? Keep it and enjoy! Don't like it? Return it for free. Mistake-free ordering.";
 
+// $0 order protection, extra layer (client request, 5 Dec 2026).
+// Only when the cart holds ONLY $0 lines (no paid line): set the cart attribute `_cf_zero_cleared`
+// and remove every line. Shopify then sends the shopper to /cart, and the theme's cart code
+// (snippets/cf-zero-price-guard.liquid) sees the attribute on the empty cart and goes to the homepage.
+// Paid + $0 carts are NOT touched here: the zero-price-guard validation function blocks them with
+// the error and keeps the paid items. The validation function stays on for bots and API checkouts.
+type Line = (typeof shopify.lines.value)[number];
+
+let clearing = false;
+
+function onlyZeroLines(lines: Line[]) {
+  return lines.length > 0 && lines.every((l) => l.cost.totalAmount.amount <= 0);
+}
+
+async function removeZeroOnlyCart() {
+  if (clearing) return;
+  clearing = true;
+  try {
+    const instructions = shopify.instructions.value;
+    if (!instructions.lines.canRemoveCartLine) return;
+    if (instructions.attributes.canUpdateAttributes) {
+      await shopify.applyAttributeChange({type: 'updateAttribute', key: '_cf_zero_cleared', value: '1'});
+    }
+    // Line ids change after every cart change, so always remove the first current line.
+    for (let i = 0; i < 50 && onlyZeroLines(shopify.lines.value); i++) {
+      const line = shopify.lines.value[0];
+      const res = await shopify.applyCartLinesChange({type: 'removeCartLine', id: line.id, quantity: line.quantity});
+      if (res.type === 'error') break;
+    }
+  } finally {
+    clearing = false;
+  }
+}
+
+function ZeroOnlyGuard() {
+  // Reading .value subscribes, so this re-runs whenever the cart lines change.
+  if (onlyZeroLines(shopify.lines.value)) removeZeroOnlyCart();
+  return null;
+}
+
 function HeaderBanner() {
   return (
     <s-stack>
+      <ZeroOnlyGuard />
       <s-clickable
         command="--show"
         commandFor="guarantee-modal"
