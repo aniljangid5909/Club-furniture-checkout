@@ -4,12 +4,12 @@
     "target": "cart.validations.generate.run",
     "input": {
       "buyerJourney": {
-        "step": "CHECKOUT_COMPLETION"
+        "step": "CHECKOUT_INTERACTION"
       },
       "cart": {
         "cost": {
           "totalAmount": {
-            "amount": "2476.12"
+            "amount": "5119.99"
           }
         },
         "lines": [
@@ -18,7 +18,7 @@
             "quantity": 1,
             "cost": {
               "amountPerQuantity": {
-                "amount": "2476.12"
+                "amount": "5119.99"
               }
             },
             "boldBuilderId": null
@@ -31,15 +31,24 @@
                 "amount": "0.0"
               }
             },
-            "boldBuilderId": {
-              "value": "bb-1"
-            }
+            "boldBuilderId": null
           }
         ]
       }
     },
     "output": {
-      "operations": []
+      "operations": [
+        {
+          "validationAdd": {
+            "errors": [
+              {
+                "message": "This item can't be ordered online. Please call us or choose a product from the collection.",
+                "target": "$.cart"
+              }
+            ]
+          }
+        }
+      ]
     }
   }
 }
