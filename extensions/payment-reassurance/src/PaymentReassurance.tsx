@@ -20,7 +20,7 @@ const CARD_ICON =
 // notice (card_security_notice in the theme language file) must stay a single space:
 // an empty value shows an error on the page, and removing it brings back Shopify's default.
 const PAYMENT_PARAGRAPH =
-  'Rest assured, your credit card and personal information are 100% encrypted and SSL secure.  Your credit card will not be charged until your order is ready to ship (we only "authorize" the credit card when you checkout today).  With secure checkout and exceptional service from start to finish, you\'re just moments away from making your home more luxurious, comfortable and relaxing!';
+  'Rest assured, your credit card and personal information are 100% encrypted and SSL secure. Your credit card will not be charged today (we only "authorize" the credit card when you checkout). With secure checkout and exceptional service from start to finish, you\'re just moments away from making your home more luxurious, comfortable and relaxing!';
 
 const DEFAULT_LEGAL =
   'Rates from 0–36% APR. Payment options through Affirm are subject to eligibility, may not be available in all states, and require a down payment. Affirm Loan Services, LLC, NMLS ID 1883174. affirm.com/licenses';
